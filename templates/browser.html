@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>File Manager - Clean UI</title>
+  <style>
+    /* Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f2f5;
+      color: #333;
+      min-height: 100vh;
+      padding: 30px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .container {
+      width: 900px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      padding: 30px 40px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .header h1 {
+      font-weight: 600;
+      font-size: 2.8rem;
+      color: #2c3e50;
+      letter-spacing: 2px;
+    }
+
+    /* Layout */
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr;
+      gap: 30px;
+    }
+
+    /* Username Section */
+    .username-section {
+      background-color: #f7f9fc;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: inset 0 0 8px #dce7f1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .username-section h3 {
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: #34495e;
+    }
+
+    .username-section input {
+      padding: 12px;
+      width: 100%;
+      border-radius: 8px;
+      border: 1.5px solid #bdc3c7;
+      font-size: 1rem;
+      transition: border-color 0.3s ease;
+      margin-bottom: 25px;
+      text-align: center;
+    }
+
+    .username-section input:focus {
+      outline: none;
+      border-color: #2980b9;
+      box-shadow: 0 0 10px #2980b9aa;
+    }
+
+    .file-stats {
+      font-weight: 600;
+      font-size: 1.8rem;
+      color: #2980b9;
+      letter-spacing: 1px;
+    }
+
+    .stats-description {
+      margin-top: 6px;
+      font-weight: 500;
+      color: #7f8c8d;
+      font-size: 0.9rem;
+    }
+
+    /* Upload Section */
+    .upload-section {
+      background-color: #fff;
+      border-radius: 12px;
+      padding: 25px 30px;
+      box-shadow: 0 4px 12px rgba(41, 128, 185, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .create-folder-btn {
+      background-color: #3498db;
+      border: none;
+      color: white;
+      padding: 13px 22px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-radius: 25px;
+      cursor: pointer;
+      margin-bottom: 30px;
+      transition: background-color 0.3s ease;
+      width: 100%;
+      max-width: 280px;
+    }
+
+    .create-folder-btn:hover {
+      background-color: #2980b9;
+    }
+
+    .upload-area {
+      border: 2.5px dashed #d1d9e6;
+      border-radius: 20px;
+      padding: 55px 40px;
+      width: 100%;
+      max-width: 600px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: #34495e;
+    }
+
+    .upload-area:hover {
+      border-color: #3498db;
+      background-color: #ecf5fb;
+    }
+
+    .upload-icon {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      color: #7f8c8d;
+    }
+
+    .upload-text {
+      font-weight: 600;
+      font-size: 1.3rem;
+      margin-bottom: 12px;
+    }
+
+    .upload-subtitle {
+      color: #95a5a6;
+      font-weight: 500;
+      font-size: 1rem;
+      margin-bottom: 20px;
+    }
+
+    .choose-files-btn, .upload-btn {
+      background-color: #3498db;
+      border: none;
+      color: white;
+      padding: 14px 28px;
+      font-size: 1rem;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: background-color 0.3s ease;
+      margin: 10px 5px 0 5px;
+      display: inline-block;
+    }
+
+    .choose-files-btn:hover, .upload-btn:hover {
+      background-color: #2980b9;
+    }
+
+    .upload-btn {
+      display: none;
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    .selected-files {
+      margin-top: 25px;
+      background: #e3f2fd;
+      border-radius: 14px;
+      padding: 15px 20px;
+      color: #2980b9;
+      font-weight: 600;
+      min-height: 65px;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      display: none;
+      overflow-y: auto;
+      max-height: 300px;
+    }
+
+    /* Folders Section */
+    .folders-section {
+      background-color: #fff;
+      border-radius: 12px;
+      padding: 25px 30px;
+      box-shadow: 0 4px 12px rgba(41, 128, 185, 0.1);
+    }
+
+    .folders-section h3 {
+      margin-bottom: 20px;
+      font-weight: 600;
+      font-size: 1.6rem;
+      color: #34495e;
+      text-align: center;
+    }
+
+    .folders-description {
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      color: #7f8c8d;
+      text-align: center;
+      font-style: italic;
+    }
+
+    .folders-note {
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 0.9rem;
+      color: #95a5a6;
+    }
+
+    .folder-list {
+      max-height: 300px;
+      overflow-y: auto;
+      border-radius: 15px;
+      background-color: #ecf1f9;
+      padding: 20px;
+      border: 1px solid #d1d9e6;
+    }
+
+    .folder-item, .file-item {
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 20px;
+      margin-bottom: 13px;
+      border-radius: 15px;
+      background-color: #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+      transition: all 0.25s ease;
+      color: #34495e;
+      font-weight: 600;
+    }
+
+    .folder-item:hover, .file-item:hover {
+      background-color: #3498db;
+      color: white;
+      box-shadow: 0 6px 12px rgba(52, 152, 219, 0.5);
+    }
+
+    .folder-icon, .file-icon {
+      font-size: 1.5rem;
+      margin-right: 15px;
+    }
+
+    .folder-icon {
+      color: #f39c12;
+    }
+
+    .file-icon {
+      color: #2980b9;
+    }
+
+    .item-content {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      text-align: left;
+    }
+
+    .item-name {
+      flex: 1;
+    }
+
+    .item-date {
+      font-size: 0.9rem;
+      opacity: 0.7;
+      white-space: nowrap;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background-color: #fff;
+      border-radius: 14px;
+      padding: 30px;
+      min-width: 350px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      text-align: center;
+    }
+
+    .modal-content h3 {
+      margin-bottom: 20px;
+      font-weight: 700;
+      color: #34495e;
+    }
+
+    .modal-content input[type="text"] {
+      width: 100%;
+      margin-bottom: 20px;
+      padding: 12px;
+      font-size: 1.05rem;
+      border-radius: 10px;
+      border: 1.5px solid #d1d9e6;
+      transition: all 0.3s ease;
+    }
+
+    .modal-content input[type="text"]:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 20px #3498dbaa;
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: space-evenly;
+    }
+
+    .modal-btn {
+      padding: 12px 30px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      border: none;
+      color: white;
+      transition: background-color 0.3s ease;
+    }
+
+    .modal-btn.primary {
+      background-color: #3498db;
+    }
+
+    .modal-btn.primary:hover {
+      background-color: #2980b9;
+    }
+
+    .modal-btn.secondary {
+      background-color: #e74c3c;
+    }
+
+    .modal-btn.secondary:hover {
+      background-color: #c0392b;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .main-content {
+        grid-template-columns: 1fr;
+        gap: 30px;
+      }
+
+      .container {
+        width: 100%;
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1>📁 File Manager</h1>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+      <!-- Username Section (Left) -->
+      <section class="username-section">
+        <h3>👤 Username</h3>
+        <input type="text" class="username-input" placeholder="Enter your username" />
+
+        <div class="file-stats">
+  <strong>📊 Files Stored</strong>
+  <div class="count-display">{{ filecount }}</div>
+  <p class="stats-description">Show how many files stored</p>
+</div>
+
+      </section>
+
+      <!-- Upload Section (Center) -->
+      <section class="upload-section">
+        <button type="button" class="create-folder-btn" onclick="showCreateFolderModal()">
+          📁 Create Folders
+        </button>
+
+        <div class="upload-area" id="uploadArea">
+          <div class="upload-icon">☁️</div>
+          <div class="upload-text">Save the Files</div>
+          <div class="upload-subtitle">Drag and drop files here or click to browse</div>
+
+         <form action="/" method="post" enctype="multipart/form-data" id="uploadForm">
+  <input
+    type="file"
+    name="fileupload"
+    id="fileInput"
+    multiple
+    class="file-input"
+  />
+
+  <!-- Dropdown to select an existing folder -->
+  <label for="folderSelect">Select folder to save files:</label>
+  <select name="selected_folder" id="folderSelect" required>
+    <option value="">--Select Folder--</option>
+      <script>console.log("Folder:", folder);</script>
+
+    {% for folder in folders %}
+      <option value="{{ folder }}">{{ folder }}</option>
+    {% endfor %}
+  </select>
+
+  <button type="button" class="choose-files-btn" onclick="document.getElementById('fileInput').click()">
+    📂 Choose the Files
+  </button>
+
+  <button type="submit" class="upload-btn" id="uploadBtn" style="display: none">
+    🚀 Upload Files
+  </button>
+</form>
+
+<div class="selected-files" id="selectedFiles"></div>
+      </section>
+
+      <!-- Folders Section (Right) -->
+<section class="folders-section">
+  <h3>📁 Folders</h3>
+  <p class="folders-description">List the folders with date</p>
+  <div class="folders-note">User can open the folders</div>
+
+ <div class="folder-list" id="folderList">
+  {% for folder in folders %}
+  <div class="folder-item">
+    <div class="item-content" onclick="openFolder('{{ folder }}')">
+      📁 <span class="item-name">{{ folder }}</span>
+    </div>
+    <!-- Edit Menu -->
+    <div class="folder-actions">
+      <button class="action-btn edit-btn" onclick="renameFolder('{{ folder }}', event)">✏️</button>
+      <button class="action-btn delete-btn" onclick="deleteFolder('{{ folder }}', event)">🗑️</button>
+    </div>
+  </div>
+  {% else %}
+  <p>No folders found.</p>
+  {% endfor %}
+</div>
+
+</section>
+
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="createFolderModal" class="modal">
+    <div class="modal-content">
+      <h3>Create New Folder</h3>
+      <form action="/create_folder" method="post">
+        <input
+          type="text"
+          name="folder_name"
+          id="folderNameInput"
+          placeholder="Enter folder name"
+          required
+        />
+        <div class="modal-buttons">
+          <button type="button" class="modal-btn secondary" onclick="hideCreateFolderModal()">
+            Cancel
+          </button>
+          <button type="submit" class="modal-btn primary">Create Folder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const selectedFiles = document.getElementById("selectedFiles");
+    const uploadBtn = document.getElementById("uploadBtn");
+
+    fileInput.addEventListener("change", () => {
+      const files = fileInput.files;
+      if (files.length > 0) {
+        let text = "";
+        for (let i = 0; i < files.length; i++) {
+          text += `📄 ${files[i].name} (${(files[i].size / 1024).toFixed(1)} KB)<br>`;
+        }
+        selectedFiles.innerHTML = `<strong>Selected Files:</strong><br>${text}`;
+        selectedFiles.style.display = "block";
+        uploadBtn.style.display = "inline-block";
+        document.querySelector(".count-display").textContent = files.length;
+      } else {
+        selectedFiles.style.display = "none";
+        uploadBtn.style.display = "none";
+      }
+    });
+
+    function openFolder(folderName) {
+      fetch('/list_files?folder=' + encodeURIComponent(folderName))
+        .then(response => {
+          if (!response.ok) throw new Error("Network response was not OK");
+          return response.json();
+        })
+        .then(files => {
+          let html = `<h4>Files in "${folderName}"</h4>`;
+          if (files.length === 0) {
+            html += "<p>No files found in this folder.</p>";
+          } else {
+            html += "<ul>";
+            files.forEach(file => {
+              html += `<li>📄 ${file}</li>`;
+            });
+            html += "</ul>";
+          }
+          selectedFiles.innerHTML = html;
+          selectedFiles.style.display = "block";
+        })
+        .catch(error => {
+          console.error('Error fetching files:', error);
+        });
+    }
+
+    function viewFile(fileName) {
+      alert("View file: " + fileName);
+    }
+
+    function showCreateFolderModal() {
+      document.getElementById("createFolderModal").style.display = "flex";
+      document.getElementById("folderNameInput").focus();
+    }
+
+    function hideCreateFolderModal() {
+      document.getElementById("createFolderModal").style.display = "none";
+      document.getElementById("folderNameInput").value = "";
+    }
+
+    window.onclick = function (event) {
+      const modal = document.getElementById("createFolderModal");
+      if (event.target == modal) {
+        hideCreateFolderModal();
+      }
+    };
+
+    document.getElementById("folderNameInput").addEventListener("keypress", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        this.closest("form").submit();
+        hideCreateFolderModal();
+      }
+    });
+
+    function renameFolder(folderName, event) {
+      event.stopPropagation(); // prevent openFolder trigger
+      let newName = prompt("Enter new name for folder:", folderName);
+      if (newName && newName !== folderName) {
+        fetch("/rename_folder", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ old_name: folderName, new_name: newName })
+        })
+          .then(res => res.json())
+          .then(data => location.reload());
+      }
+    }
+
+    function deleteFolder(folderName, event) {
+      event.stopPropagation(); // prevent openFolder trigger
+      if (confirm("Are you sure you want to delete folder: " + folderName + "?")) {
+        fetch("/delete_folder", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ folder_name: folderName })
+        })
+          .then(res => res.json())
+          .then(data => location.reload());
+      }
+    }
+  </script>
+</body>
+</html>
